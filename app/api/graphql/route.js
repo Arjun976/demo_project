@@ -4,13 +4,15 @@ import { createSchema, createYoga } from 'graphql-yoga'
 const schema = createSchema({
   typeDefs: `
     type Query {
-      page(id: String!): Page
+      page(id: String!, idType: String): Page
       services: [Service]
     }
 
     type Page {
       title: String
+      content: String
       homepageFields: HomepageFields
+      featuredImage: FeaturedImage
     }
 
     type HomepageFields {
@@ -42,19 +44,39 @@ const schema = createSchema({
   resolvers: {
     Query: {
       // Mimics: query { page(id: "home") { title } }
-      page: () => ({
-        title: 'Home',
-        homepageFields: {
-          bannerTitle: 'Professional Services You Can Trust',
-          bannerDescription:
-            'We deliver high quality solutions tailored to your business needs with years of experience and a dedicated team.',
-          bannerButtonText: 'Get a Quote',
-          bannerButtonLink: '/contact',
-          aboutTitle: 'About Our Company',
-          aboutDescription:
-            'Founded in 2010, we have been delivering excellence across multiple industries. Our team of experts brings together decades of combined experience to solve complex challenges.',
-        },
-      }),
+      page: (_, { id }) => {
+        if (id === 'about') {
+          return {
+            title: 'About Our Company',
+            content: `
+              <p>Welcome to our company. We have been providing top-notch services since 2010. Our mission is to empower businesses with innovative technology solutions that drive growth and efficiency.</p>
+              <p>Our team consists of industry veterans and creative minds dedicated to excellence. We believe in transparency, integrity, and long-term partnerships with our clients.</p>
+              <h3>Our Vision</h3>
+              <p>To be the leading provider of digital transformation services globally, recognized for our commitment to quality and customer success.</p>
+            `,
+            featuredImage: {
+              node: {
+                sourceUrl: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&q=80&w=1200&h=600',
+                altText: 'Our Team Working Together',
+              },
+            },
+          }
+        }
+
+        return {
+          title: 'Home',
+          homepageFields: {
+            bannerTitle: 'Professional Services You Can Trust',
+            bannerDescription:
+              'We deliver high quality solutions tailored to your business needs with years of experience and a dedicated team.',
+            bannerButtonText: 'Get a Quote',
+            bannerButtonLink: '/contact',
+            aboutTitle: 'About Our Company',
+            aboutDescription:
+              'Founded in 2010, we have been delivering excellence across multiple industries. Our team of experts brings together decades of combined experience to solve complex challenges.',
+          },
+        }
+      },
 
       // Mimics: query { services { title excerpt } }
       services: () => [
